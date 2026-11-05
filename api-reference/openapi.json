@@ -9919,12 +9919,6 @@
                     "minLength": 1,
                     "description": "Lesson title. Required on creation and cannot be blank or null. Maximum 255 characters."
                   },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 200000,
-                    "description": "Lesson description, up to 200000 characters. Empty by default. Send null to clear it. Use content_format to choose HTML or Markdown.",
-                    "nullable": true
-                  },
                   "body": {
                     "type": "string",
                     "maxLength": 200000,
@@ -9939,7 +9933,7 @@
                       "markdown",
                       null
                     ],
-                    "description": "Format of the supplied body and description. Defaults to html. Markdown is converted to HTML. Changing this field alone does not change existing content.",
+                    "description": "Format of the supplied body. Defaults to html. Markdown is converted to HTML. Changing this field alone does not change existing content.",
                     "nullable": true
                   },
                   "position": {
@@ -10283,12 +10277,6 @@
                     "minLength": 1,
                     "description": "Lesson title. Required on creation and cannot be blank or null. Maximum 255 characters."
                   },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 200000,
-                    "description": "Lesson description, up to 200000 characters. Empty by default. Send null to clear it. Use content_format to choose HTML or Markdown.",
-                    "nullable": true
-                  },
                   "body": {
                     "type": "string",
                     "maxLength": 200000,
@@ -10303,7 +10291,7 @@
                       "markdown",
                       null
                     ],
-                    "description": "Format of the supplied body and description. Defaults to html. Markdown is converted to HTML. Changing this field alone does not change existing content.",
+                    "description": "Format of the supplied body. Defaults to html. Markdown is converted to HTML. Changing this field alone does not change existing content.",
                     "nullable": true
                   },
                   "position": {
@@ -25165,7 +25153,9 @@
             "nullable": true
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "readOnly": true,
+            "description": "Legacy lesson description. Use body when creating or updating lessons. Existing values are preserved when body is updated or cleared."
           },
           "body": {
             "type": "string",
@@ -25320,12 +25310,6 @@
                 "minLength": 1,
                 "description": "Required lesson title, up to 255 characters. Cannot be blank or null."
               },
-              "description": {
-                "type": "string",
-                "maxLength": 200000,
-                "description": "Lesson description, up to 200000 characters. Defaults to an empty string when omitted or null. Use content_format=markdown to convert Markdown to HTML.",
-                "nullable": true
-              },
               "body": {
                 "type": "string",
                 "maxLength": 200000,
@@ -25340,7 +25324,7 @@
                   "markdown",
                   null
                 ],
-                "description": "Format of the body and description sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
+                "description": "Format of the body sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
                 "nullable": true
               },
               "position": {
@@ -25441,12 +25425,6 @@
                     "minLength": 1,
                     "description": "Required lesson title, up to 255 characters. Cannot be blank or null."
                   },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 200000,
-                    "description": "Lesson description, up to 200000 characters. Defaults to an empty string when omitted or null. Use content_format=markdown to convert Markdown to HTML.",
-                    "nullable": true
-                  },
                   "body": {
                     "type": "string",
                     "maxLength": 200000,
@@ -25461,7 +25439,7 @@
                       "markdown",
                       null
                     ],
-                    "description": "Format of the body and description sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
+                    "description": "Format of the body sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
                     "nullable": true
                   },
                   "position": {
@@ -25571,12 +25549,6 @@
                 "minLength": 1,
                 "description": "Lesson title, up to 255 characters. Cannot be blank or null."
               },
-              "description": {
-                "type": "string",
-                "maxLength": 200000,
-                "description": "Lesson description, up to 200000 characters. Send null to clear it. Use content_format=markdown to convert Markdown to HTML.",
-                "nullable": true
-              },
               "body": {
                 "type": "string",
                 "maxLength": 200000,
@@ -25591,7 +25563,7 @@
                   "markdown",
                   null
                 ],
-                "description": "Format of the body and description sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
+                "description": "Format of the body sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
                 "nullable": true
               },
               "position": {
@@ -25677,12 +25649,6 @@
                     "minLength": 1,
                     "description": "Lesson title, up to 255 characters. Cannot be blank or null."
                   },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 200000,
-                    "description": "Lesson description, up to 200000 characters. Send null to clear it. Use content_format=markdown to convert Markdown to HTML.",
-                    "nullable": true
-                  },
                   "body": {
                     "type": "string",
                     "maxLength": 200000,
@@ -25697,7 +25663,7 @@
                       "markdown",
                       null
                     ],
-                    "description": "Format of the body and description sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
+                    "description": "Format of the body sent in this request. Use html (default when omitted or null) or markdown. Responses return HTML. This does not change content omitted from the request.",
                     "nullable": true
                   },
                   "position": {
