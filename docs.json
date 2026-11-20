@@ -86,7 +86,8 @@
               "api-reference/endpoints/sections/list",
               "api-reference/endpoints/sections/update",
               "api-reference/endpoints/sections/delete",
-              "api-reference/endpoints/sections/duplicate"
+              "api-reference/endpoints/sections/duplicate",
+              "api-reference/openapi.json POST /sections/{id}/move"
             ]
           },
           {
@@ -96,7 +97,8 @@
               "api-reference/endpoints/section-groups/get",
               "api-reference/endpoints/section-groups/list",
               "api-reference/endpoints/section-groups/update",
-              "api-reference/endpoints/section-groups/delete"
+              "api-reference/endpoints/section-groups/delete",
+              "api-reference/openapi.json POST /section_groups/{id}/move"
             ]
           },
           {
@@ -107,7 +109,8 @@
               "api-reference/endpoints/lessons/list",
               "api-reference/endpoints/lessons/update",
               "api-reference/endpoints/lessons/delete",
-              "api-reference/endpoints/lessons/duplicate"
+              "api-reference/endpoints/lessons/duplicate",
+              "api-reference/openapi.json POST /lessons/{id}/move"
             ]
           },
           {
@@ -118,7 +121,8 @@
               "api-reference/endpoints/steps/list",
               "api-reference/endpoints/steps/update",
               "api-reference/endpoints/steps/delete",
-              "api-reference/endpoints/steps/duplicate"
+              "api-reference/endpoints/steps/duplicate",
+              "api-reference/openapi.json POST /steps/{id}/move"
             ]
           },
           {

@@ -8572,6 +8572,245 @@
         }
       }
     },
+    "/sections/{id}/move": {
+      "post": {
+        "tags": [
+          "Sections"
+        ],
+        "summary": "Move a Section",
+        "description": "Moves a section with its lessons and steps, keeping learner progress. Member access follows the destination program and question category settings.",
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "product_id": {
+                      "type": "string"
+                    },
+                    "section_group_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "section_group_position": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "drip_delay": {
+                      "type": "integer"
+                    },
+                    "is_published": {
+                      "type": "boolean"
+                    },
+                    "image_cover_url": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "id": "SECTION_ID",
+                  "product_id": "PROGRAM_ID",
+                  "section_group_id": "GROUP_ID",
+                  "section_group_position": 1,
+                  "name": "Introduction",
+                  "description": "Start here",
+                  "position": 1,
+                  "drip_delay": 0,
+                  "is_published": false,
+                  "image_cover_url": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Section, destination program or destination section group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Record not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid arguments On cross-program moves, existing questions require an enabled, published destination category of the same type. Inline Questions and Community share a type. The destination forum category must be open to receive questions. A Consultation question linked to a session in another category blocks the move.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Present when a move rule blocks the request. questions_disabled means the destination cannot receive existing questions. question_destination_mismatch means the question types differ. consultation_session_category_mismatch means an existing question is linked to a session in another category."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Existing lesson questions need an available destination category. Check Program Settings → Questions go to before moving this content.",
+                  "code": "questions_disabled"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Throttled\n"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "destination_program_id"
+                ],
+                "properties": {
+                  "destination_program_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Destination program ID. You need edit access to both programs. On a cross-program move, the section goes to the end of the destination program. Omit the group ID to use the destination program's last group."
+                  },
+                  "destination_section_group_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Destination section group ID. It must belong to the destination program. Supply it to change groups within the same program. If the section is already in the selected location, the API returns it unchanged."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "destination_program_id": "PROGRAM_ID",
+                "destination_section_group_id": "GROUP_ID"
+              }
+            }
+          }
+        }
+      }
+    },
     "/operations/list_section_groups": {
       "post": {
         "tags": [
@@ -10600,6 +10839,167 @@
                 "destination_section_id": "section_id",
                 "name": "Copied lesson",
                 "idempotency_key": "lesson-import-copy-1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lessons/{id}/move": {
+      "post": {
+        "summary": "Move a Lesson",
+        "operationId": "moveLesson",
+        "tags": [
+          "Lessons"
+        ],
+        "description": "Moves a lesson with its content, attachments and steps, keeping learner progress. Member access follows the destination program and question category settings.",
+        "responses": {
+          "200": {
+            "description": "Successful request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonDetail"
+                },
+                "example": {
+                  "id": "lesson_id",
+                  "section_id": "section_id",
+                  "name": "Introduction",
+                  "position": 1,
+                  "lesson_type": "text",
+                  "drip_delay": 0,
+                  "is_published": false,
+                  "is_progression_locked": false,
+                  "description": "",
+                  "body": "<div class=\"lexxy-content\"><h1>Welcome</h1></div>",
+                  "settings_embed_wistia": null,
+                  "settings_embed_vimeo": null,
+                  "settings_embed_youtube": null,
+                  "settings_embed_loom": null,
+                  "settings_embed_code": null,
+                  "embed_code": null,
+                  "transcripts": [],
+                  "media": {
+                    "pdf_url": null,
+                    "audio_url": null,
+                    "video_poster_url": null,
+                    "video_status": null,
+                    "video_id": null,
+                    "video_error": null,
+                    "video_progress": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonError"
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonError"
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lesson or destination section not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonError"
+                },
+                "example": {
+                  "error": "Record not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request. No changes were saved. On cross-program moves, existing questions require an enabled, published destination category of the same type. Inline Questions and Community share a type. The destination forum category must be open to receive questions. A Consultation question linked to a session in another category blocks the move.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Present when a move rule blocks the request. questions_disabled means the destination cannot receive existing questions. question_destination_mismatch means the question types differ. consultation_session_category_mismatch means an existing question is linked to a session in another category."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Existing lesson questions need an available destination category. Check Program Settings → Questions go to before moving this content.",
+                  "code": "questions_disabled"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lesson ID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "destination_section_id"
+                ],
+                "properties": {
+                  "destination_section_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Destination section ID. You need edit access to both programs. The lesson goes to the end of the destination section. If it is already in the destination section, the API returns it unchanged."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "destination_section_id": "section_id"
               }
             }
           }
@@ -15534,6 +15934,700 @@
               },
               "example": {
                 "name": "Practice copy",
+                "destination_lesson_id": "LESSON_ID"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/steps/{id}/move": {
+      "post": {
+        "tags": [
+          "Steps"
+        ],
+        "summary": "Move a Step",
+        "description": "Moves a step and keeps learner progress. Member access follows the destination lesson's program. Move the lesson to transfer its SCORM completion step.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "lesson_id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "action_type": {
+                      "type": "string",
+                      "enum": [
+                        "basic",
+                        "input_text",
+                        "textarea",
+                        "link",
+                        "quiz",
+                        "post",
+                        "topic",
+                        "milestone",
+                        "file_upload",
+                        "form"
+                      ]
+                    },
+                    "is_published": {
+                      "type": "boolean"
+                    },
+                    "is_optional": {
+                      "type": "boolean"
+                    },
+                    "min_duration": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "max_duration": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "form_description": {
+                      "type": "string"
+                    },
+                    "reviewer_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "unlock_badge_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_permanent_action_type": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "miscellaneous_link_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_input_text_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_textarea_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_post_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_topic_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_topic_title_option": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_milestone_requires_review_option": {
+                      "type": "boolean"
+                    },
+                    "miscellaneous_milestone_action_type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_milestone_text_proof_label_option": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "optional_topic_post_body_template": {
+                      "type": "string"
+                    },
+                    "miscellaneous_milestone_triggers_testimonial_toggle_option": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "miscellaneous_milestone_triggers_testimonial_text_option": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_accept_rich_text_option": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "miscellaneous_title_form": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "miscellaneous_display_type_form": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "quiz": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "allow_retry": {
+                          "type": "boolean"
+                        },
+                        "passing_score": {
+                          "type": "integer"
+                        },
+                        "question_time_limit": {
+                          "type": "integer"
+                        },
+                        "randomize_questions": {
+                          "type": "boolean"
+                        },
+                        "randomize_answers": {
+                          "type": "boolean"
+                        },
+                        "show_correct_answers": {
+                          "type": "boolean"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "questions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "question_type": {
+                                "type": "string"
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "order_layout": {
+                                "type": "string"
+                              },
+                              "render_answers_as_latex": {
+                                "type": "boolean"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "solution": {
+                                "type": "string"
+                              },
+                              "answers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "is_correct": {
+                                      "type": "boolean"
+                                    },
+                                    "solution_key": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "position": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title",
+                                    "is_correct",
+                                    "solution_key",
+                                    "position"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "question_type",
+                              "position",
+                              "order_layout",
+                              "render_answers_as_latex",
+                              "description",
+                              "solution",
+                              "answers"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "allow_retry",
+                        "passing_score",
+                        "question_time_limit",
+                        "randomize_questions",
+                        "randomize_answers",
+                        "show_correct_answers",
+                        "description",
+                        "questions"
+                      ]
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "step_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "field_type": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "custom_data": {
+                            "type": "object",
+                            "nullable": true,
+                            "additionalProperties": true
+                          },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                },
+                                "position": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "value",
+                                "position"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "step_id",
+                          "title",
+                          "field_type",
+                          "position",
+                          "required",
+                          "description",
+                          "custom_data",
+                          "options"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "lesson_id",
+                    "title",
+                    "position",
+                    "action_type",
+                    "is_published",
+                    "is_optional",
+                    "min_duration",
+                    "max_duration"
+                  ]
+                },
+                "examples": {
+                  "basic": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000002",
+                      "lesson_id": "LESSON_ID",
+                      "title": "Steps HTTP basic",
+                      "position": 2,
+                      "action_type": "basic",
+                      "is_optional": true,
+                      "is_published": true,
+                      "min_duration": null,
+                      "max_duration": null,
+                      "description": "<div class=\"trix-content lexxy-content\" data-controller=\"add-target-blank-to-links\">\n  <p><strong>Imported</strong></p><!-- schoolmaker-lexxy-content -->\n</div>\n",
+                      "form_description": "",
+                      "reviewer_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
+                      "unlock_badge_id": null,
+                      "miscellaneous_permanent_action_type": null,
+                      "miscellaneous_link_action_type": null,
+                      "miscellaneous_input_text_action_type": "Fill the field below",
+                      "miscellaneous_textarea_action_type": "Fill the field below",
+                      "miscellaneous_post_action_type": null,
+                      "miscellaneous_topic_action_type": null,
+                      "miscellaneous_topic_title_option": null,
+                      "miscellaneous_milestone_requires_review_option": false,
+                      "miscellaneous_milestone_action_type": "file_upload",
+                      "miscellaneous_milestone_text_proof_label_option": "Fill the field below",
+                      "optional_topic_post_body_template": "",
+                      "miscellaneous_milestone_triggers_testimonial_toggle_option": null,
+                      "miscellaneous_milestone_triggers_testimonial_text_option": "Congrats on reaching that big milestone! It's the perfect time to leave a testimonial and tell us how you did it\n",
+                      "miscellaneous_accept_rich_text_option": null,
+                      "miscellaneous_title_form": null,
+                      "miscellaneous_display_type_form": "step_by_step"
+                    }
+                  },
+                  "quiz": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000007",
+                      "lesson_id": "LESSON_ID",
+                      "title": "Steps HTTP quiz",
+                      "position": 10,
+                      "action_type": "quiz",
+                      "is_optional": true,
+                      "is_published": true,
+                      "min_duration": null,
+                      "max_duration": null,
+                      "description": "<div class=\"trix-content lexxy-content\" data-controller=\"add-target-blank-to-links\">\n  <p><strong>Imported</strong></p><!-- schoolmaker-lexxy-content -->\n</div>\n",
+                      "form_description": "",
+                      "reviewer_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
+                      "unlock_badge_id": null,
+                      "miscellaneous_permanent_action_type": null,
+                      "miscellaneous_link_action_type": null,
+                      "miscellaneous_input_text_action_type": "Fill the field below",
+                      "miscellaneous_textarea_action_type": "Fill the field below",
+                      "miscellaneous_post_action_type": null,
+                      "miscellaneous_topic_action_type": null,
+                      "miscellaneous_topic_title_option": null,
+                      "miscellaneous_milestone_requires_review_option": false,
+                      "miscellaneous_milestone_action_type": "file_upload",
+                      "miscellaneous_milestone_text_proof_label_option": "Fill the field below",
+                      "optional_topic_post_body_template": "",
+                      "miscellaneous_milestone_triggers_testimonial_toggle_option": null,
+                      "miscellaneous_milestone_triggers_testimonial_text_option": "Congrats on reaching that big milestone! It's the perfect time to leave a testimonial and tell us how you did it\n",
+                      "miscellaneous_accept_rich_text_option": null,
+                      "miscellaneous_title_form": null,
+                      "miscellaneous_display_type_form": "step_by_step",
+                      "quiz": {
+                        "id": "00000000-0000-4000-8000-000000000002",
+                        "title": "Quiz",
+                        "allow_retry": true,
+                        "passing_score": 80,
+                        "question_time_limit": 0,
+                        "randomize_questions": true,
+                        "randomize_answers": true,
+                        "show_correct_answers": true,
+                        "description": "",
+                        "questions": [
+                          {
+                            "id": "00000000-0000-4000-8000-000000000003",
+                            "title": "Pick",
+                            "question_type": "multiple_choice",
+                            "position": 1,
+                            "order_layout": "vertical",
+                            "render_answers_as_latex": false,
+                            "description": "",
+                            "solution": "",
+                            "answers": [
+                              {
+                                "id": "00000000-0000-4000-8000-000000000004",
+                                "title": "Yes",
+                                "is_correct": true,
+                                "solution_key": null,
+                                "position": 0
+                              },
+                              {
+                                "id": "00000000-0000-4000-8000-000000000005",
+                                "title": "No",
+                                "is_correct": false,
+                                "solution_key": null,
+                                "position": 0
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "form": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "lesson_id": "LESSON_ID",
+                      "title": "Steps HTTP form",
+                      "position": 11,
+                      "action_type": "form",
+                      "is_optional": true,
+                      "is_published": true,
+                      "min_duration": null,
+                      "max_duration": null,
+                      "description": "<div class=\"trix-content lexxy-content\" data-controller=\"add-target-blank-to-links\">\n  <p><strong>Imported</strong></p><!-- schoolmaker-lexxy-content -->\n</div>\n",
+                      "form_description": "",
+                      "reviewer_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
+                      "unlock_badge_id": null,
+                      "miscellaneous_permanent_action_type": null,
+                      "miscellaneous_link_action_type": null,
+                      "miscellaneous_input_text_action_type": "Fill the field below",
+                      "miscellaneous_textarea_action_type": "Fill the field below",
+                      "miscellaneous_post_action_type": null,
+                      "miscellaneous_topic_action_type": null,
+                      "miscellaneous_topic_title_option": null,
+                      "miscellaneous_milestone_requires_review_option": false,
+                      "miscellaneous_milestone_action_type": "file_upload",
+                      "miscellaneous_milestone_text_proof_label_option": "Fill the field below",
+                      "optional_topic_post_body_template": "",
+                      "miscellaneous_milestone_triggers_testimonial_toggle_option": null,
+                      "miscellaneous_milestone_triggers_testimonial_text_option": "Congrats on reaching that big milestone! It's the perfect time to leave a testimonial and tell us how you did it\n",
+                      "miscellaneous_accept_rich_text_option": null,
+                      "miscellaneous_title_form": null,
+                      "miscellaneous_display_type_form": "all",
+                      "fields": [
+                        {
+                          "id": "00000000-0000-4000-8000-000000000005",
+                          "custom_data": {
+                            "max_choices": 2
+                          },
+                          "field_type": "multiple_choice",
+                          "position": 1,
+                          "required": false,
+                          "step_id": "00000000-0000-4000-8000-000000000003",
+                          "title": "Choice",
+                          "description": "",
+                          "options": [
+                            {
+                              "id": "00000000-0000-4000-8000-000000000002",
+                              "value": "One",
+                              "position": 0
+                            },
+                            {
+                              "id": "00000000-0000-4000-8000-000000000007",
+                              "value": "Two",
+                              "position": 0
+                            }
+                          ]
+                        },
+                        {
+                          "id": "00000000-0000-4000-8000-000000000004",
+                          "custom_data": {
+                            "max_length": 30,
+                            "min_length": 2
+                          },
+                          "field_type": "input_text",
+                          "position": 2,
+                          "required": false,
+                          "step_id": "00000000-0000-4000-8000-000000000003",
+                          "title": "Text",
+                          "description": "",
+                          "options": []
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to perform this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Step or destination lesson not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Record not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Present as scorm_step when a SCORM completion step is moved without its lesson."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "A SCORM completion step can only move together with its lesson.",
+                  "code": "scorm_step"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Step ID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "destination_lesson_id"
+                ],
+                "properties": {
+                  "destination_lesson_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Destination lesson ID. You need edit access to both programs. The step goes to the end of the destination lesson. If it is already in the destination lesson, the API returns it unchanged."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
                 "destination_lesson_id": "LESSON_ID"
               }
             }
@@ -23946,6 +25040,212 @@
             }
           }
         ]
+      }
+    },
+    "/section_groups/{id}/move": {
+      "post": {
+        "tags": [
+          "Section Groups"
+        ],
+        "summary": "Move a Section Group",
+        "description": "Moves a section group and its sections, keeping learner progress. Member access follows the destination program and question category settings. Moving the source program's last group creates a default group there.",
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "product_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "GROUP_ID",
+                  "product_id": "PROGRAM_ID",
+                  "name": "Getting started",
+                  "position": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You do not have permission to perform this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Section group or destination program not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Record not found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid arguments On cross-program moves, existing questions require an enabled, published destination category of the same type. Inline Questions and Community share a type. The destination forum category must be open to receive questions. A Consultation question linked to a session in another category blocks the move.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Present when a move rule blocks the request. questions_disabled means the destination cannot receive existing questions. question_destination_mismatch means the question types differ. consultation_session_category_mismatch means an existing question is linked to a session in another category."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Existing lesson questions need an available destination category. Check Program Settings → Questions go to before moving this content.",
+                  "code": "questions_disabled"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Throttled\n"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "destination_program_id"
+                ],
+                "properties": {
+                  "destination_program_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Destination program ID. You need edit access to both programs. The group is placed at the end of the destination program. If the group is already in the destination program, the API returns it unchanged."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "destination_program_id": "PROGRAM_ID"
+              }
+            }
+          }
+        }
       }
     },
     "/consultations/categories": {
