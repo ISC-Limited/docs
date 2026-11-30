@@ -581,6 +581,54 @@
                           "access_created_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "access_extension_days": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "description": "Extra days added to each limited access period for this member's offer access."
+                          },
+                          "access_periods": {
+                            "type": "array",
+                            "description": "Access periods for the individual items in this offer. The parent row's is_active flag indicates whether the member's offer access is enabled.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "offer_access_id",
+                                "element_type",
+                                "element_id",
+                                "access_type",
+                                "ends_at"
+                              ],
+                              "properties": {
+                                "offer_access_id": {
+                                  "type": "string",
+                                  "description": "ID of the offer's access rule for this item."
+                                },
+                                "element_type": {
+                                  "type": "string",
+                                  "description": "Type of item the access rule grants."
+                                },
+                                "element_id": {
+                                  "type": "string",
+                                  "description": "ID of the item the access rule grants."
+                                },
+                                "access_type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "lifetime",
+                                    "subscription",
+                                    "limited"
+                                  ]
+                                },
+                                "ends_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "Scheduled expiry for a limited period in UTC, calculated from the member's access creation time, the item's duration, and the extension days. Past expiry times are returned as timestamps. Lifetime and subscription periods return null."
+                                }
+                              }
+                            }
                           }
                         }
                       }
