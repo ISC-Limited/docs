@@ -5421,7 +5421,7 @@
       },
       "post": {
         "summary": "Create a Webhook",
-        "description": "Create a webhook for events: `element_completed`, `element_pending`, `member_joining_offer`, `new_payment`, `member_inactivity`, `gamification_level_passed`, `conversation_message_received`",
+        "description": "Create a webhook for events: `element_completed`, `element_pending`, `member_joining_offer`, `new_payment`, `member_inactivity`, `gamification_level_passed`, `conversation_message_received`\n\nFor `element_completed`, use `extra_parameters.program_id` to receive completions from one program. If you also set `extra_parameters.step_type`, both filters must match. Delivered `element_completed` payloads include the program and lesson UUIDs as top-level `program_id` and `lesson_id` fields.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5452,6 +5452,11 @@
                   "extra_parameters": {
                     "type": "object",
                     "properties": {
+                      "program_id": {
+                        "type": "string",
+                        "description": "SchoolMaker UUID of the program to filter for `element_completed` deliveries. Omit this field or leave it blank to receive completions from all programs.",
+                        "example": "da2c9d5c-bff8-4d59-9c85-52817d93f422"
+                      },
                       "step_type": {
                         "type": "array",
                         "description": "Only deliver element_completed or element_pending events matching one of these step types. Leave empty to include all applicable step types.",
@@ -5507,6 +5512,14 @@
                   "webhook_url",
                   "event_type"
                 ]
+              },
+              "example": {
+                "webhook_url": "https://example.com/webhooks/schoolmaker",
+                "event_type": "element_completed",
+                "provider": "api",
+                "extra_parameters": {
+                  "program_id": "da2c9d5c-bff8-4d59-9c85-52817d93f422"
+                }
               }
             }
           }
