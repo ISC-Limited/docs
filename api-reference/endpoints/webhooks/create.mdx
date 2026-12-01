@@ -7,6 +7,7 @@ Webhooks will allow you to detect when a specified event occurs. Supported event
 
 - `element_completed` → When a step is completed
   - **extra\_parameters**:
+    - `program_id` → A SchoolMaker program UUID. Omit or leave blank to include all programs. If you also set `step_type`, both filters must match.
     - `step_type` → One or more step types. Leave empty to include all step types. Supported values are `basic`, `input_text`, `textarea`, `link`, `quiz`, `post`, `topic`, `milestone`, `file_upload`, and `form`
 - `element_pending` → When a member submits an answer that needs to be corrected.
   - **extra\_parameters**:
